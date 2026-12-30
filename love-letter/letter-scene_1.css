@@ -1,0 +1,493 @@
+/* =====================================================================
+   ฉากจดหมาย (Letter) — iPhone 11 (414 × 896 จุด)
+   ฉากหลังเป็นวิดีโอ, ตกแต่งด้านข้างถูกตัดออกแล้ว เหลือแค่ซองและจดหมาย
+
+   รูปซอง/จดหมายทั้ง 4 ไฟล์ (a, b, c, d) เป็นผืนผ้าใบ 1080 × 1350 เท่ากัน
+   กระดาษอยู่ตรงกลางผืนภาพ จึงตั้งค่าจากสัดส่วนนี้
+   ปรับได้ที่บล็อก :root ด้านล่างนี้เท่านั้น
+   ===================================================================== */
+
+/* ==================== ROOT (ค่าปรับได้) ==================== */
+:root {
+  /* ===================================================================
+     วิธีปรับ: แต่ละชั้นมี 3 ค่า
+       x     = ซ้าย(ค่าลบ) / ขวา(ค่าบวก)   หน่วย %
+       y     = ขึ้น(ค่าลบ) / ลง(ค่าบวก)     หน่วย %
+       width = ค่ามาก = ใหญ่ขึ้น, ค่าน้อย = เล็กลง   หน่วย %
+     ===================================================================*/
+
+  /* ขนาดหน้าจอ iPhone 11 */
+  --screen-w: 414px;
+  --screen-h: 896px;
+
+  /* กรอบอ้างอิงของซอง (อยู่กลางจอ) */
+  --envelope-x: 0px;
+  --envelope-y: 0px;
+  --envelope-width: 239px;
+  --envelope-height: 283px;
+
+  /* ---------- a = ซองด้านหลัง (a.png) ---------- */
+  --envelope-back-x: -15%;
+  --envelope-back-y: -99%;
+  --envelope-back-width: 131%;
+
+  /* ---------- b = ซองด้านหน้า / กระเป๋า (b.png) ---------- */
+  --envelope-front-x: -15%;
+  --envelope-front-y: -78%;
+  --envelope-front-width: 132%;
+
+  /* ---------- d = ฝาซองสามเหลี่ยมพร้อมซีล (d.png) ---------- */
+  --envelope-flap-x: -14%;
+  --envelope-flap-y: -87%;
+  --envelope-flap-width: 130%;
+
+  /* ---------- c = จดหมาย (c.png) ----------
+     closed = ตอนอยู่ในซอง
+     mid    = ตอนเริ่มยกขึ้นพ้นปากซอง
+     open   = ตอนเปิดอ่านกลางจอ (ค่า y ยิ่งเป็นลบ จดหมายยิ่งขึ้นสูง) */
+  --letter-closed-x: 52%;
+  --letter-closed-y: -15%;
+  --letter-closed-width: 120%;
+  --letter-mid-x: var(--letter-closed-x);
+  --letter-mid-y: var(--letter-closed-y);
+  --letter-mid-width: 120%;
+  --letter-open-x: 52%;
+  --letter-open-y: -45%;
+  --letter-open-width: 330px;
+
+  /* ตัวอักษรในจดหมาย */
+  --letter-font-size: 18px;
+
+  /* ตำแหน่งจุดกลางตะเกียงในวิดีโอ (เทียบกับขนาดจอ) และขนาดแสงเริ่มต้น */
+  --lantern-x: 45.5%;
+  --lantern-y: 78%;
+  --glow-size: 56px;
+
+}
+
+/* ==================== BASE ==================== */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background-color: #080808;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: sans-serif;
+}
+
+/* กรอบฉาก: ขนาดเท่าหน้าจอ iPhone 11 */
+#letterScene {
+  position: relative;
+  width: var(--screen-w);
+  height: var(--screen-h);
+  overflow: hidden;
+  background: #000;
+}
+
+.card-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #000;
+}
+
+/* ==================== BACKGROUND ==================== */
+.bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(140, 89, 89, 0) 45%,
+    rgba(0, 0, 0, 0.15) 75%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+}
+
+/* ==================== NOTE ANCHOR & ENVELOPE ==================== */
+.note-anchor {
+  position: absolute;
+  left: calc(50% + var(--envelope-x));
+  top: calc(50% + var(--envelope-y));
+  transform: translate(-50%, -50%);
+  width: var(--envelope-width);
+  height: var(--envelope-height);
+  z-index: 4;
+}
+
+.note-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 2400px;
+}
+
+.layer {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.layer img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.layer-back {
+  top: var(--envelope-back-y);
+  left: var(--envelope-back-x);
+  width: var(--envelope-back-width);
+  z-index: 1;
+}
+
+.layer-letter {
+  top: var(--letter-closed-y);
+  left: var(--letter-closed-x);
+  width: var(--letter-closed-width);
+  z-index: 5;
+  transform-origin: 50% 40%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.letter-bg {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* ข้อความอยู่ในพื้นที่กระดาษ (ประมาณ 14%–88% ของความกว้าง, 30%–67% ของความสูงภาพ) */
+.letter-text {
+  position: absolute;
+  top: 11%;
+  left: 9%;
+  width: 87%;
+  height: 50%;              /* เดิมเป็น -5% ซึ่งไม่ถูกต้อง ต้องเป็นค่าบวก */
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: var(--letter-font-size);
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: #3d2b1f;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-y: auto;
+  pointer-events: auto;
+  padding-right: 4px;
+}
+
+.letter-text::-webkit-scrollbar {
+  width: 3px;
+}
+
+.letter-text::-webkit-scrollbar-thumb {
+  background: rgba(180, 140, 120, 0.4);
+  border-radius: 4px;
+}
+
+.layer-front {
+  top: var(--envelope-front-y);
+  left: var(--envelope-front-x);
+  width: var(--envelope-front-width);
+  z-index: 4;
+}
+
+.layer-flap {
+  top: var(--envelope-flap-y);
+  left: var(--envelope-flap-x);
+  width: var(--envelope-flap-width);
+  z-index: 3;
+  transform-origin: 50% 26%;
+  transform: rotateX(0deg);
+  backface-visibility: visible;
+}
+
+/* เงาใต้ซอง */
+.envelope-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: 80%;
+  height: 30px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 70%);
+  filter: blur(6px);
+  z-index: 0;
+  opacity: 1;
+}
+
+/* ==================== FLOATING PARTICLES ==================== */
+.particles {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  bottom: -4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 230, 180, 0.95) 0%, rgba(255, 230, 180, 0) 70%);
+  opacity: 0;
+  animation-name: floatParticle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes floatParticle {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  10%  { opacity: 0.9; }
+  50%  { transform: translate(var(--drift, 15px), -300px) scale(1); opacity: 0.7; }
+  90%  { opacity: 0.3; }
+  100% { transform: translate(calc(var(--drift, 15px) * 1.6), -600px) scale(0.4); opacity: 0; }
+}
+
+.particle:nth-child(1)  { left: 10%; --drift: 20px;  animation-duration: 8s;    animation-delay: 0.5s; }
+.particle:nth-child(2)  { left: 20%; --drift: -15px; animation-duration: 10s;   animation-delay: 1.5s; }
+.particle:nth-child(3)  { left: 35%; --drift: 10px;  animation-duration: 7s;    animation-delay: 3s; }
+.particle:nth-child(4)  { left: 50%; --drift: -20px; animation-duration: 9s;    animation-delay: 0.8s; }
+.particle:nth-child(5)  { left: 65%; --drift: 15px;  animation-duration: 11s;   animation-delay: 2s; }
+.particle:nth-child(6)  { left: 80%; --drift: -10px; animation-duration: 8.5s;  animation-delay: 4s; }
+.particle:nth-child(7)  { left: 90%; --drift: 18px;  animation-duration: 9.5s;  animation-delay: 1s; }
+.particle:nth-child(8)  { left: 15%; --drift: -12px; animation-duration: 7.5s;  animation-delay: 2.5s; }
+.particle:nth-child(9)  { left: 42%; --drift: 8px;   animation-duration: 12s;   animation-delay: 5s; }
+.particle:nth-child(10) { left: 70%; --drift: -8px;  animation-duration: 10.5s; animation-delay: 3.5s; }
+
+/* ==================== UI CONTROLS ==================== */
+.ui {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  z-index: 20;
+}
+
+.btn {
+  font-family: sans-serif;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(246, 222, 156, 0.7) 0%, rgba(255, 182, 193, 0.2) 100%);
+  border: 1.5px solid rgba(246, 222, 156, 0.7);
+  padding: 13px 32px;
+  border-radius: 35px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 0.7),
+    inset 0 0 15px rgba(255, 182, 193, 0.35),
+    0 6px 20px rgba(255, 182, 193, 0.35);
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  background: linear-gradient(135deg, rgba(246, 222, 156, 0.7) 0%, rgba(255, 182, 193, 0.35) 100%);
+  box-shadow:
+    inset 0 1px 4px rgba(255, 255, 255, 0.9),
+    inset 0 0 20px rgba(255, 182, 193, 0.5),
+    0 8px 28px rgba(255, 182, 193, 0.5);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* ข้อความบอกใบ้ตัวเล็กๆ อยู่ใต้ปุ่ม */
+.btn-hint {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 10px;
+  white-space: nowrap;
+  font-family: sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ==================== BACKGROUND STILL & LANTERN GLOW ==================== */
+/* ภาพพื้นหลัง bg-letter.png ที่ปรากฏหลังวิดีโอจบ */
+.bg-still {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  filter: saturate(1.15) contrast(1.05);
+}
+
+/* ความมืดรอบๆ ตะเกียง: ใสตรงจุดตะเกียง มืดลงเล็กน้อยที่บริเวณโดยรอบ */
+.lantern-dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--lantern-x) var(--lantern-y),
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.25) 35%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* แสงสีทองอ่อนจากตะเกียง (เริ่มจากขนาดตะเกียง แล้วขยายจนเต็มจอ) */
+.lantern-glow {
+  position: absolute;
+  left: var(--lantern-x);
+  top: var(--lantern-y);
+  width: var(--glow-size);
+  height: var(--glow-size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    rgba(255, 250, 225, 1) 0%,
+    rgba(255, 228, 160, 0.95) 45%,
+    rgba(255, 206, 122, 0.85) 80%,
+    rgba(255, 190, 100, 0.6) 100%
+  );
+  box-shadow:
+    0 0 10px 2px rgba(255, 222, 150, 0.7),
+    0 0 28px 8px rgba(255, 196, 110, 0.35),
+    0 0 60px 20px rgba(255, 176, 85, 0.18);
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+
+
+/* รังสีแสงที่หมุนช้าๆ รอบตะเกียง */
+.lantern-rays {
+  position: absolute;
+  left: var(--lantern-x);
+  top: var(--lantern-y);
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 232, 170, 0) 0deg,
+    rgba(255, 232, 170, 0.55) 3deg,
+    rgba(255, 232, 170, 0) 9deg,
+    rgba(255, 232, 170, 0) 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 15%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 15%, transparent 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ชั้นของประกายเล็กๆ */
+.lantern-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  left: var(--lantern-x);
+  top: var(--lantern-y);
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 0%, rgba(255, 225, 160, 0.8) 40%, rgba(255, 200, 120, 0) 70%);
+  box-shadow: 0 0 6px 2px rgba(255, 230, 170, 0.8);
+  opacity: 0;
+}
+
+
+
+/* แสงแฟลชเวทมนตร์เต็มหน้าจอ ใช้บังรอยต่อระหว่างฉาก */
+.lantern-flash {
+  position: absolute;
+  inset: -5%;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: var(--lantern-x) var(--lantern-y);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at var(--lantern-x) var(--lantern-y),
+    rgba(255, 255, 248, 1) 0%,
+    rgba(255, 249, 225, 0.98) 18%,
+    rgba(255, 226, 170, 0.88) 42%,
+    rgba(255, 205, 135, 0.48) 68%,
+    rgba(255, 205, 135, 0) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ==================== รูปตกแต่งรอบซอง ==================== */
+/* ตำแหน่ง ขนาด การเอียง และการลอย ควบคุมด้วยตัวเลขใน DECO ของ letter-scene_1.js */
+.deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;               /* เริ่มซ่อนไว้ แล้ว GSAP จะค่อย ๆ ทำให้ชัด */
+}
+
+.deco img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ==================== กลุ่มซองจดหมาย (a, b, c, d) ==================== */
+/* ปรับตำแหน่งและขนาดทั้งซองได้ที่ ENVELOPE ใน letter-scene_1.js */
+.envelope-group {
+  position: absolute;
+  inset: 0;
+  z-index: 4;   /* เท่ากับระดับชั้นเดิมของซอง เพื่อให้เรียงชั้นกับองค์ประกอบอื่นเหมือนเดิม */
+}

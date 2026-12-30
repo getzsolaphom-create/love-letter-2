@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Love Story — Letter (iPhone 11)</title>
+
+<!-- Google Fonts สำหรับข้อความจดหมาย -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="letter-scene_1.css">
+</head>
+<body>
+
+<!-- ฉากจดหมาย (iPhone 11: 414 × 896)
+     ไฟล์ที่ต้องอยู่โฟลเดอร์เดียวกัน: vdo-bg.mp4, a.png, b.png, c.png, d.png -->
+<div id="letterScene">
+  <div class="card-container">
+
+    <!-- ฉากหลังเป็นวิดีโอ -->
+    <video class="bg-video" id="bgVideo" playsinline preload="auto">
+      <source src="befor.mp4">
+    </video>
+
+    <!-- พื้นหลังหลังวิดีโอจบ (ค่อยๆ ปรากฏ) -->
+    <img class="bg-still" id="bgStill" src="imag/bg-letter.png" alt="">
+
+
+
+    <div class="vignette"></div>
+
+    <!-- แสงทองจากตะเกียง -->
+    <div class="lantern-dim" id="lanternDim"></div>
+    <div class="lantern-glow" id="lanternGlow"></div>
+    <div class="lantern-flash" id="lanternFlash"></div>
+    <div class="lantern-rays" id="lanternRays"></div>
+    <div class="lantern-sparks" id="lanternSparks"></div>
+
+    <!-- ==================== รูปตกแต่งรอบซอง (ค่อย ๆ จางเข้า) ==================== -->
+    <div class="deco" id="decoArch">   <img src="imag/4.png" alt=""></div>
+    <div class="deco" id="decoStrip">  <img src="imag/7.png" alt=""></div>
+    <div class="deco" id="decoHeart">  <img src="imag/6.png" alt=""></div>
+    <div class="deco" id="decoBear">   <img src="imag/8.png" alt=""></div>
+    <div class="deco" id="decoCamera"> <img src="imag/9.png" alt=""></div>
+
+    <!-- ==================== กลุ่มซองจดหมาย (a, b, c, d) ==================== -->
+    <div class="envelope-group" id="envelopeGroup">
+
+    <!-- ==================== ซองจดหมาย + จดหมาย ==================== -->
+    <div class="note-anchor" id="noteAnchor">
+      <div class="note-body">
+
+        <div class="envelope-shadow"></div>
+
+        <!-- a.png: ตัวซองด้านหลัง -->
+        <img class="layer layer-back" id="layerBack" src="imag/a.png" alt="envelope back">
+
+        <!-- c.png: กระดาษจดหมาย (ข้อความพิมพ์ทับ) -->
+        <div class="layer layer-letter" id="layerLetter">
+          <img src="imag/c.png" alt="letter content" class="letter-bg">
+          <div id="letterText" class="letter-text"></div>
+        </div>
+
+        <!-- b.png: ซองด้านหน้า (กระเป๋า) -->
+        <img class="layer layer-front" id="layerFront" src="imag/b.png" alt="envelope front">
+
+        <!-- d.png: ฝาซอง (สามเหลี่ยมพร้อมซีล) -->
+        <img class="layer layer-flap" id="layerFlap" src="imag/d.png" alt="envelope flap">
+
+      </div>
+    </div>
+
+    </div>
+
+    <!-- ==================== อนุภาคลอยขึ้น ==================== -->
+    <div class="particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <!-- ==================== ปุ่ม ==================== -->
+    <div class="ui">
+      <button class="btn" id="openBtn">Open Letter</button>
+      <span class="btn-hint" id="openHint">Click to open the letter</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- GSAP: ต้องโหลดก่อน letter-scene.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="letter-scene_1.js"></script>
+
+</body>
+</html>
